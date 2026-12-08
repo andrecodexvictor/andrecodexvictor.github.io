@@ -202,10 +202,10 @@ export default function Achievements({ lang }: { lang: Language }) {
         >
           {(post, index) => (
             <iframe
-              key={post.urn}
+              key={post.src}
               className={styles.embed}
               title={`${pt ? 'Publicação incorporada' : 'Embedded post'} ${index + 1}`}
-              src={`https://www.linkedin.com/embed/feed/update/${post.urn}`}
+              src={post.src}
               width={504}
               height={post.height}
               loading="lazy"

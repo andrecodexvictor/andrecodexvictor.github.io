@@ -1,7 +1,13 @@
-// Add LinkedIn posts in display order. Use the full URN from the official embed.
+// Add LinkedIn posts in display order using the official iframe's src and height.
 export const achievementPosts = [
-  { urn: 'urn:li:ugcPost:7535305710738313216', height: 1025 },
-  { urn: 'urn:li:ugcPost:7528655555490582528', height: 1886 },
+  {
+    src: 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7535305710738313216',
+    height: 1025,
+  },
+  {
+    src: 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7528655555490582528?collapsed=1',
+    height: 626,
+  },
 ];
 
 export const hackathonProjects = [

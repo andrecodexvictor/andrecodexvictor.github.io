@@ -273,19 +273,19 @@ test('carousels expose both Oracle records and the requested LinkedIn embed URLs
   const previousPost = posts.getByRole('button', { name: 'Previous' });
   const nextPost = posts.getByRole('button', { name: 'Next' });
   await expect(previousPost).toBeDisabled();
-  for (const [urn, height] of [
+  const postsToCheck = [
     ['7535305710738313216', '1025'],
-    ['7528655555490582528', '1886'],
-  ]) {
+    ['7528655555490582528?collapsed=1', '626'],
+  ];
+  for (const [index, [postPath, height]] of postsToCheck.entries()) {
+    if (index > 0) await nextPost.click();
     await expect(iframe).toBeVisible();
     await expect(iframe).toHaveAttribute(
       'src',
-      'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:' + urn,
+      'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:' + postPath,
     );
     await expect(iframe).toHaveAttribute('height', height);
     await expect(posts.getByRole('link')).toHaveCount(0);
-    if (urn === '7535305710738313216')
-      await nextPost.click();
   }
   await expect(nextPost).toBeDisabled();
   await previousPost.click();

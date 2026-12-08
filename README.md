@@ -10,7 +10,7 @@ Personal engineering portfolio of **André Victor Andrade Oliveira Santos** — 
 
 On the first visit, Anime.js reveals André Victor’s name. Visitors who prefer reduced motion go directly to the portfolio. English is the default, with Portuguese available in the header. Hackathon projects and academic work have separate collections. The circuit follows eight career milestones. The personal essay lives at `/sobre/`. Readers can switch languages and themes in the header.
 
-Add the URN and original iframe height from each LinkedIn embed to `achievementPosts` in `src/content/portfolio-highlights.ts`. Add credentials in `src/content/credentials.ts`. The carousels derive navigation from their collections. The active LinkedIn slide displays the full official embed with its original media. The Oracle medals link to their individual CertView records.
+Add the iframe URL and height from each LinkedIn embed to `achievementPosts` in `src/content/portfolio-highlights.ts`. Add credentials in `src/content/credentials.ts`. The carousels derive navigation from their collections. The active LinkedIn slide displays the official embed. The Oracle medals link to their individual CertView records.
 
 ## Featured Case Studies (`/work/[slug]`)
 
