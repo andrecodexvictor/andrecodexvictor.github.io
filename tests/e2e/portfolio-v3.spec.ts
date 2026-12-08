@@ -239,16 +239,9 @@ test('filters the technology carousel and scrolls via buttons and keyboard', asy
   await expect(next).toBeEnabled();
 });
 
-test('carousels expose both Oracle records and the requested LinkedIn embed URLs', async ({
+test('shows the LinkedIn post links and independent photo galleries below the Oracle certifications', async ({
   page,
 }) => {
-  await page.route('https://www.linkedin.com/embed/**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<p>Embed fixture</p>',
-    }),
-  );
   await page.goto('/#achievements');
   const certs = page.getByRole('region', {
     name: 'Certifications',
@@ -269,27 +262,38 @@ test('carousels expose both Oracle records and the requested LinkedIn embed URLs
     await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
   const posts = page.getByRole('region', { name: 'LinkedIn posts' });
-  const iframe = posts.locator('iframe');
-  const previousPost = posts.getByRole('button', { name: 'Previous' });
-  const nextPost = posts.getByRole('button', { name: 'Next' });
-  await expect(previousPost).toBeDisabled();
-  const postsToCheck = [
-    ['7535305710738313216', '1025'],
-    ['7528655555490582528?collapsed=1', '626'],
+  await expect(posts.locator('iframe')).toHaveCount(0);
+  const articles = posts.getByRole('article');
+  await expect(articles).toHaveCount(2);
+  const publications = [
+    { title: 'Third place at NASA Space Apps', href: 'https://lnkd.in/p/d-UR9kat', folder: 'astra', count: 8 },
+    { title: 'First place at the ONE G10 Hackathon', href: 'https://lnkd.in/p/d_9D3vaX', folder: 'atlas', count: 4 },
   ];
-  for (const [index, [postPath, height]] of postsToCheck.entries()) {
-    if (index > 0) await nextPost.click();
-    await expect(iframe).toBeVisible();
-    await expect(iframe).toHaveAttribute(
-      'src',
-      'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:' + postPath,
-    );
-    await expect(iframe).toHaveAttribute('height', height);
-    await expect(posts.getByRole('link')).toHaveCount(0);
+  const astraGallery = articles.nth(0).getByRole('region', { name: 'Photos' });
+  const atlasGallery = articles.nth(1).getByRole('region', { name: 'Photos' });
+  for (const [index, { title, href, folder, count }] of publications.entries()) {
+    const article = articles.nth(index);
+    await expect(article.getByRole('heading', { level: 4 })).toHaveText(title);
+    await expect(article.getByRole('link', { name: 'Read on LinkedIn' })).toHaveAttribute('href', href);
+    const gallery = article.getByRole('region', { name: 'Photos' });
+    const next = gallery.getByRole('button', { name: 'Next' });
+    const displayedImages = new Set<string>();
+    for (let number = 1; number <= count; number++) {
+      await expect(gallery.getByRole('status')).toHaveText(`${number} / ${count}`);
+      const image = gallery.getByRole('img');
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      await expect(image).toHaveAttribute('src', new RegExp(`^/images/achievements/${folder}/`));
+      displayedImages.add(await image.getAttribute('src') ?? '');
+      if (number < count) await next.click();
+    }
+    expect(displayedImages.size).toBe(count);
+    await expect(next).toBeDisabled();
+    if (index === 0) await expect(atlasGallery.getByRole('status')).toHaveText('1 / 4');
   }
-  await expect(nextPost).toBeDisabled();
-  await previousPost.click();
-  await expect(iframe).toHaveAttribute('height', '1025');
+  await expect(astraGallery.getByRole('status')).toHaveText('8 / 8');
+  await atlasGallery.getByRole('button', { name: 'Previous' }).press('Home');
+  await expect(atlasGallery.getByRole('status')).toHaveText('1 / 4');
   await expect(badge).toHaveAccessibleName('Oracle Cloud Infrastructure AI Foundations Associate');
 });
 

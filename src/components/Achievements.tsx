@@ -21,12 +21,14 @@ function Carousel<T>({
   items,
   children,
   className,
+  heading: Heading = 'h3',
 }: {
   title: string;
   lang: Language;
   items: readonly T[];
   children: (item: T, index: number) => ReactNode;
   className?: string;
+  heading?: 'h3' | 'h5';
 }) {
   const [index, setIndex] = useState(0);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -114,7 +116,7 @@ function Carousel<T>({
       }}
     >
       <div ref={headerRef} className={styles.header}>
-        <h3 id={headingId}>{title}</h3>
+        <Heading id={headingId}>{title}</Heading>
         {lastIndex > 0 && (
           <div className={styles.controls} onKeyDown={onControlsKeyDown}>
             <button
@@ -155,6 +157,7 @@ function Carousel<T>({
 
 export default function Achievements({ lang }: { lang: Language }) {
   const pt = lang === 'pt';
+  const postsHeading = useId();
   return (
     <section id="achievements" className="section frame">
       <h2>{pt ? 'Conquistas' : 'Achievements'}</h2>
@@ -194,25 +197,39 @@ export default function Achievements({ lang }: { lang: Language }) {
             </article>
           )}
         </Carousel>
-        <Carousel
-          title={pt ? 'Publicações no LinkedIn' : 'LinkedIn posts'}
-          lang={lang}
-          items={achievementPosts}
-          className={styles.posts}
-        >
-          {(post, index) => (
-            <iframe
-              key={post.src}
-              className={styles.embed}
-              title={`${pt ? 'Publicação incorporada' : 'Embedded post'} ${index + 1}`}
-              src={post.src}
-              width={504}
-              height={post.height}
-              loading="lazy"
-              allowFullScreen
-            />
-          )}
-        </Carousel>
+        <section aria-labelledby={postsHeading}>
+          <h3 id={postsHeading}>{pt ? 'Publicações no LinkedIn' : 'LinkedIn posts'}</h3>
+          <div className={styles.posts}>
+            {achievementPosts.map((post) => (
+              <article key={post.href} className={styles.post}>
+                <h4>{post.title[lang]}</h4>
+                <p>{post.summary[lang]}</p>
+                <a className="text-link" href={post.href}>
+                  {pt ? 'Ler no LinkedIn' : 'Read on LinkedIn'}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <Carousel
+                  title={pt ? 'Fotos' : 'Photos'}
+                  lang={lang}
+                  items={post.photos}
+                  className={styles.gallery}
+                  heading="h5"
+                >
+                  {(photo) => (
+                    <div className={styles.photo}>
+                      <Image
+                        src={photo.src}
+                        alt={photo.alt[lang]}
+                        width={photo.width}
+                        height={photo.height}
+                      />
+                    </div>
+                  )}
+                </Carousel>
+              </article>
+            ))}
+          </div>
+        </section>
       </div>
     </section>
   );
