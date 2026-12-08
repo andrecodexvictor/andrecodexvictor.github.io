@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
-  ArrowUpRight,
   BookOpen,
   CheckCircle2,
   FileCheck2,
@@ -11,7 +10,6 @@ import {
   Scale,
   Sparkles,
 } from 'lucide-react';
-import { GitHubIcon } from './BrandIcons';
 import { Language, TRANSLATIONS } from '@/config/i18n';
 import { GEAR_DATA } from '@/content/gear';
 
@@ -57,16 +55,7 @@ export default function CaseStudies({ lang }: CaseStudiesProps) {
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>{t.readCaseStudyCta}</span>
               </Link>
-              <a
-                href={GEAR_DATA.links.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 font-mono text-xs font-medium text-ink hover:border-accent transition-colors"
-              >
-                <GitHubIcon className="h-3.5 w-3.5" />
-                <span>{t.viewRepoCta}</span>
-                <ArrowUpRight className="h-3.5 w-3.5 text-accent" />
-              </a>
+
             </div>
           </div>
 

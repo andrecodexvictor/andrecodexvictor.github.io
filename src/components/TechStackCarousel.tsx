@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { TechIcon } from '@/components/TechIcons';
+import styles from './TechStackCarousel.module.css';
 
 export type TechCategory = 'languages' | 'frontend' | 'backend' | 'ai-data' | 'infra';
 
@@ -387,238 +389,148 @@ export const CURATED_TECH_STACK: TechItem[] = [
   },
 ];
 
-const CATEGORY_NAMES: Record<TechCategory, { en: string; pt: string }> = {
-  languages: { en: 'Language', pt: 'Linguagem' },
-  frontend: { en: 'Frontend', pt: 'Frontend' },
-  backend: { en: 'Backend', pt: 'Backend' },
-  'ai-data': { en: 'AI & Data', pt: 'IA & Dados' },
-  infra: { en: 'Cloud & Infra', pt: 'Cloud & Infra' },
-};
+type TechFilter = 'all' | TechCategory;
+
+const FILTERS: ReadonlyArray<{ id: TechFilter; en: string; pt: string }> = [
+  { id: 'all', en: 'All', pt: 'Todas' },
+  { id: 'languages', en: 'Languages', pt: 'Linguagens' },
+  { id: 'frontend', en: 'Frontend', pt: 'Frontend' },
+  { id: 'backend', en: 'Backend', pt: 'Backend' },
+  { id: 'ai-data', en: 'AI & data', pt: 'IA e dados' },
+  { id: 'infra', en: 'Cloud & infrastructure', pt: 'Cloud e infraestrutura' },
+];
 
 export interface TechStackCarouselProps {
   lang: 'en' | 'pt';
 }
 
 export default function TechStackCarousel({ lang }: TechStackCarouselProps) {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(true);
+  const railRef = useRef<HTMLUListElement>(null);
+  const [filter, setFilter] = useState<TechFilter>('all');
+  const [bounds, setBounds] = useState({ hasPrevious: false, hasNext: true });
+  const visibleStack = CURATED_TECH_STACK.filter(
+    (tech) => filter === 'all' || tech.category === filter,
+  );
+  const pt = lang === 'pt';
 
-  const checkScrollBounds = useCallback(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    // Allow threshold for sub-pixel padding / container margin discrepancies
-    const atStart = scrollLeft <= 12;
-    const atEnd = scrollLeft + clientWidth >= scrollWidth - 12;
-
-    setCanScrollPrev(!atStart);
-    setCanScrollNext(!atEnd);
+  const updateBounds = useCallback((rail: HTMLUListElement) => {
+    const { scrollLeft, scrollWidth, clientWidth } = rail;
+    const hasPrevious = scrollLeft > 1;
+    const hasNext = scrollLeft < scrollWidth - clientWidth - 1;
+    setBounds((current) =>
+      current.hasPrevious === hasPrevious && current.hasNext === hasNext
+        ? current
+        : { hasPrevious, hasNext },
+    );
   }, []);
 
   useEffect(() => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    const observer = new ResizeObserver(() => updateBounds(rail));
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [filter, updateBounds]);
 
-    el.scrollLeft = 0;
-    checkScrollBounds();
+  function move(direction: -1 | 1) {
+    const rail = railRef.current;
+    const canMove = direction === -1 ? bounds.hasPrevious : bounds.hasNext;
+    if (!rail || !canMove) return;
+    rail.scrollBy({ left: rail.clientWidth * 0.8 * direction });
+  }
 
-    el.addEventListener('scroll', checkScrollBounds, { passive: true });
-    window.addEventListener('resize', checkScrollBounds);
-
-    return () => {
-      el.removeEventListener('scroll', checkScrollBounds);
-      window.removeEventListener('resize', checkScrollBounds);
-    };
-  }, [checkScrollBounds]);
-
-  const handleScroll = (direction: 'prev' | 'next') => {
-    const el = scrollContainerRef.current;
-    if (!el) return;
-
-    // Scroll by roughly 70% of the visible container width
-    const scrollAmount = Math.max(el.clientWidth * 0.72, 240);
-    const targetScrollLeft =
-      direction === 'prev' ? el.scrollLeft - scrollAmount : el.scrollLeft + scrollAmount;
-
-    // Respect prefers-reduced-motion
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    el.scrollTo({
-      left: targetScrollLeft,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
-
-  const copy = {
-    eyebrow: lang === 'pt' ? 'Stack Tecnológica Curada' : 'Curated Tech Stack',
-    title: lang === 'pt' ? 'Ferramentas & Tecnologias em Produção' : 'Production Tools & Technologies',
-    subtitle:
-      lang === 'pt'
-        ? `${CURATED_TECH_STACK.length} tecnologias reais verificadas nos projetos e estudos de caso deste portfólio.`
-        : `${CURATED_TECH_STACK.length} authentic technologies verified across projects and case studies in this portfolio.`,
-    prevLabel: lang === 'pt' ? 'Tecnologias anteriores' : 'Previous technologies',
-    nextLabel: lang === 'pt' ? 'Próximas tecnologias' : 'Next technologies',
-    ariaLabel: lang === 'pt' ? 'Carrossel de tecnologias do portfólio' : 'Portfolio tech stack carousel',
-    focusPrefix: lang === 'pt' ? 'Foco principal:' : 'Main focus:',
-    focusDescription:
-      lang === 'pt'
-        ? 'TypeScript/Node, Python/Django, dados (SQL/NoSQL, bancos vetoriais como ChromaDB e Pinecone, pipelines de RAG) e frameworks de agentes (LangChain, LangGraph, CrewAI, n8n), expostos via APIs REST.'
-        : 'TypeScript/Node, Python/Django, data (SQL/NoSQL, vector DBs such as ChromaDB and Pinecone, RAG pipelines) and agent frameworks (LangChain, LangGraph, CrewAI, n8n), exposed via REST APIs.',
-  };
+  function handleKeys(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const rail = event.currentTarget;
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        const first = rail.firstElementChild;
+        const second = first?.nextElementSibling;
+        if (!first || !second) return;
+        const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+        event.preventDefault();
+        rail.scrollBy({
+          left: event.key === 'ArrowLeft' ? -step : step,
+          behavior: 'instant',
+        });
+        break;
+      }
+      case 'Home':
+      case 'End':
+        event.preventDefault();
+        rail.scrollTo({
+          left: event.key === 'Home' ? 0 : rail.scrollWidth,
+          behavior: 'instant',
+        });
+        break;
+    }
+  }
 
   return (
-    <section
-      id="tech-stack"
-      aria-label={copy.ariaLabel}
-      className="border-y border-line/60 bg-surface/40 py-8 md:py-10 transition-colors"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header with Title and Accessible Arrow Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent mb-1">
-              {copy.eyebrow}
-            </p>
-            <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
-              {copy.title}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl">
-              {copy.subtitle}
-            </p>
-          </div>
-
-          {/* Navigation Controls: STRICTLY USER-INITIATED (NO AUTOPLAY/MARQUEE) */}
-          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-            <button
-              type="button"
-              onClick={() => handleScroll('prev')}
-              disabled={!canScrollPrev}
-              aria-label={copy.prevLabel}
-              aria-disabled={!canScrollPrev}
-              className={`p-2.5 rounded-lg border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-accent ${
-                canScrollPrev
-                  ? 'border-line bg-surface text-ink hover:border-accent hover:bg-surface-raised active:scale-95 cursor-pointer shadow-xs'
-                  : 'border-line/40 bg-surface/30 text-muted-low/40 cursor-not-allowed opacity-40'
-              }`}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleScroll('next')}
-              disabled={!canScrollNext}
-              aria-label={copy.nextLabel}
-              aria-disabled={!canScrollNext}
-              className={`p-2.5 rounded-lg border text-sm transition-all focus:outline-none focus:ring-2 focus:ring-accent ${
-                canScrollNext
-                  ? 'border-line bg-surface text-ink hover:border-accent hover:bg-surface-raised active:scale-95 cursor-pointer shadow-xs'
-                  : 'border-line/40 bg-surface/30 text-muted-low/40 cursor-not-allowed opacity-40'
-              }`}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Carousel Scroll Container
-            - Responsive visible items:
-              * Mobile (<768px): 2–3 visible items
-              * Tablet (768px–1023px): 3–4 visible items
-              * Desktop (>=1024px): 6–8 visible items
-            - Scroll snap: snap-x snap-mandatory
-            - Horizontal touch swipe & trackpad supported natively
-            - Zero marquee / zero ticker / zero autoplay
-        */}
+    <section className="section frame" id="stack" aria-labelledby="stack-heading">
+      <h2 id="stack-heading">{pt ? 'Stack de tecnologia' : 'Tech stack'}</h2>
+      <div className={styles.toolbar}>
         <div
-          ref={scrollContainerRef}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={copy.ariaLabel}
-          className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 focus:outline-none scrollbar-none select-none"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          className={styles.filters}
+          role="group"
+          aria-label={pt ? 'Filtrar por área' : 'Filter by area'}
         >
-          {CURATED_TECH_STACK.map((tech) => (
-            <div
-              key={tech.id}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${tech.name} - ${CATEGORY_NAMES[tech.category][lang]}`}
-              className="shrink-0 snap-start w-[190px] sm:w-[210px] md:w-[220px] min-w-[190px] p-4 rounded-xl border border-line bg-surface hover:border-accent/60 hover:bg-surface-raised transition-all duration-200 flex flex-col justify-between group shadow-xs"
+          {FILTERS.map(({ id, en, pt: label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={filter === id}
+              aria-controls="stack-rail"
+              onClick={() => setFilter(id)}
             >
-              <div>
-                {/* Header row: Local SVG Icon + Dedicated Badge Pill */}
-                <div className="flex items-center justify-between gap-2.5 mb-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center p-1 border border-line/60 group-hover:border-accent/40 transition-colors shrink-0">
-                    <TechIcon id={tech.icon} size={20} title={tech.name} />
-                  </div>
-                  <span
-                    className={`font-mono text-[9.5px] uppercase tracking-wider px-2 py-0.5 rounded border whitespace-nowrap shrink-0 ${
-                      tech.badge
-                        ? 'text-accent bg-accent/10 border-accent/25 font-semibold'
-                        : 'text-muted-low bg-surface-raised border-line/50 font-medium'
-                    }`}
-                  >
-                    {tech.badge || CATEGORY_NAMES[tech.category][lang]}
-                  </span>
-                </div>
-
-                {/* Technology Name */}
-                <h3 className="font-medium text-ink text-sm tracking-tight group-hover:text-accent transition-colors truncate">
-                  {tech.name}
-                </h3>
-              </div>
-
-              {/* Verified Experience / Capability Summary */}
-              <p className="text-[11px] text-muted line-clamp-2 mt-2.5 leading-relaxed">
-                {tech.experience[lang]}
-              </p>
-            </div>
+              {pt ? label : en}
+            </button>
           ))}
         </div>
-
-        {/* Focus note matching user's tech badge spec */}
-        <div className="mt-8 rounded-xl border border-line bg-surface/80 p-4 sm:p-5 shadow-xs w-full max-w-full overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-baseline gap-2.5">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent shrink-0">
-              {copy.focusPrefix}
-            </span>
-            <p className="text-xs sm:text-sm leading-relaxed text-muted font-sans break-words max-w-4xl">
-              {copy.focusDescription}
-            </p>
-          </div>
+        <div className={styles.controls}>
+          <span role="status">
+            {visibleStack.length} {pt ? 'tecnologias' : 'technologies'}
+          </span>
+          <button
+            type="button"
+            aria-label={pt ? 'Tecnologias anteriores' : 'Previous technologies'}
+            aria-controls="stack-rail"
+            aria-disabled={!bounds.hasPrevious}
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={pt ? 'Próximas tecnologias' : 'Next technologies'}
+            aria-controls="stack-rail"
+            aria-disabled={!bounds.hasNext}
+            onClick={() => move(1)}
+          >
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
         </div>
       </div>
+      <ul
+        className={styles.rail}
+        id="stack-rail"
+        key={filter}
+        ref={railRef}
+        role="list"
+        aria-label={pt ? 'Carrossel de tecnologias' : 'Technology carousel'}
+        tabIndex={0}
+        onScroll={(event) => updateBounds(event.currentTarget)}
+        onKeyDown={handleKeys}
+      >
+        {visibleStack.map((tech) => (
+          <li className={styles.card} key={tech.id}>
+            <TechIcon id={tech.icon} size={32} aria-hidden="true" />
+            <h3>{tech.name}</h3>
+            <p>{tech.experience[lang]}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -1,34 +1,15 @@
 import type { Metadata } from 'next';
-import { Inter, Newsreader, Geist_Mono } from 'next/font/google';
 import './globals.css';
-
-const inter = Inter({
-  variable: '--font-inter',
-  subsets: ['latin'],
-  display: 'swap',
-});
-
-const newsreader = Newsreader({
-  variable: '--font-newsreader',
-  subsets: ['latin'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-  display: 'swap',
-});
+import './portfolio.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://andrecodexvictor.github.io'),
   title: {
-    default: 'André Victor — Software Engineer · Applied AI, Agent Systems & IT Governance',
+    default: 'André Victor · Software Engineering',
     template: '%s · André Victor',
   },
   description:
-    'Portfolio of André Victor Andrade Oliveira Santos: Applied AI & Full-Stack Engineer (VittalWeb), Information Systems finalist at IFBA, creator of Axiom Tech (OCI RAG), Quality Engine (MCP), and the GEAR (GP-PME) IT governance book & framework.',
+    'Engineering portfolio of André Victor, a full stack developer and applied AI engineer. Explore hackathon projects and academic work at IFBA, including GEAR and FrameSIM.',
   keywords: [
     'André Victor',
     'André Victor Andrade Oliveira Santos',
@@ -59,24 +40,24 @@ export const metadata: Metadata = {
     alternateLocale: ['pt_BR'],
     url: 'https://andrecodexvictor.github.io/',
     siteName: 'André Victor · Engineering Portfolio',
-    title: 'André Victor — Applied AI, Agent Systems & IT Governance',
+    title: 'André Victor · Full Stack Developer & Applied AI Engineer',
     description:
-      'Selected 2026 engineering work: GEAR (GP-PME) Book & TCC Framework, Axiom Tech (Grounded RAG on OCI), NovaMente Atlas, Quality Engine (MCP), SimPay, LaunchGuard, and Jev Gateway.',
+      'Hackathon projects include Atlas, SimPay and ScriptKitty Live. Academic work includes GEAR and FrameSIM.',
     images: [
       {
-        url: '/images/andre-portrait-apex.png',
-        width: 1536,
-        height: 1024,
-        alt: 'Portrait of André Victor Andrade Oliveira Santos with Apex Companion',
+        url: '/images/andre-victor-wordmark.png',
+        width: 1200,
+        height: 630,
+        alt: 'André Victor',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'André Victor — Software Engineer · Applied AI & IT Governance',
+    title: 'André Victor · Full Stack Developer & Applied AI Engineer',
     description:
-      'Applied AI & Full-Stack Engineering portfolio featuring GEAR (GP-PME), Axiom Tech on OCI, Quality Engine MCP, NovaMente Atlas, and Jev Gateway.',
-    images: ['/images/andre-portrait-apex.png'],
+      'Hackathon projects, academic research and AI systems built by André Victor.',
+    images: ['/images/andre-victor-wordmark.png'],
   },
   icons: {
     icon: [
@@ -104,9 +85,8 @@ const jsonLd = {
       '@id': 'https://andrecodexvictor.github.io/#person',
       name: 'André Victor Andrade Oliveira Santos',
       alternateName: 'André Victor',
-      jobTitle: 'Software Engineer — Applied AI, Agent Systems & Full-Stack',
+      jobTitle: 'Full Stack Developer & Applied AI Engineer | Forward Deployed Engineering | AI Harness Engineering',
       url: 'https://andrecodexvictor.github.io/',
-      image: 'https://andrecodexvictor.github.io/images/andre-portrait-apex.png',
       email: 'mailto:andrevictorandrade@gmail.com',
       sameAs: [
         'https://github.com/andrecodexvictor',
@@ -136,7 +116,7 @@ const jsonLd = {
       author: { '@id': 'https://andrecodexvictor.github.io/#person' },
       bookEdition: '2026.10',
       inLanguage: ['pt-BR', 'en'],
-      url: 'https://github.com/andrecodexvictor/gp-pme',
+      url: 'https://andrecodexvictor.github.io/work/gear/',
       about:
         'Minimum Viable Governance (MVG) framework for SMEs built on three pillars (Essential Governance, Agile Execution, Critical Security) and a transversal optional AI layer under human verification.',
     },
@@ -144,6 +124,17 @@ const jsonLd = {
 };
 
 const preferenceBootstrapScript = `(function(){try{var d=document.documentElement;var t=localStorage.getItem('av_editorial_theme')||localStorage.getItem('andre-design-theme');var theme=(t==='light')?'light':'dark';d.setAttribute('data-theme',theme);d.classList.toggle('dark',theme==='dark');d.removeAttribute('data-accent');var l=localStorage.getItem('av_editorial_lang');if(l==='pt'||l==='en'){d.lang=l==='pt'?'pt-BR':'en';}}catch(e){}})();`;
+
+// Arm the first-visit name reveal before paint. A delayed bundle must never cover the page indefinitely.
+const introBootstrapScript = `(function () {
+  try {
+    if (location.pathname !== '/' || location.hash || sessionStorage.getItem('av_name_intro') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    sessionStorage.setItem('av_name_intro', 'seen');
+    document.documentElement.setAttribute('data-name-intro', '');
+    setTimeout(function () { document.documentElement.removeAttribute('data-name-intro'); }, 3200);
+  } catch (e) {}
+})();`;
 
 export default function RootLayout({
   children,
@@ -155,10 +146,10 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable} ${geistMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferenceBootstrapScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introBootstrapScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,140 +14,38 @@ import {
   GitBranch,
   GitPullRequest,
   Layers,
-  Moon,
   ShieldAlert,
   Sparkles,
-  Sun,
   Wrench,
 } from 'lucide-react';
 import { GitHubIcon } from './BrandIcons';
-import { Language, TRANSLATIONS } from '@/config/i18n';
-import { ALL_PROJECTS, PortfolioProject } from '@/content/projects';
+import { TRANSLATIONS } from '@/config/i18n';
+import type { PortfolioProject } from '@/content/projects';
 import { GEAR_DATA } from '@/content/gear';
-import {
-  ThemeMode,
-  useStoredLang,
-  useStoredTheme,
-} from '@/utils/security';
-import LanguageSelector from './LanguageSelector';
-import Footer from './Footer';
-
+import { useStoredLang } from '@/utils/security';
+import SiteHeader from './SiteHeader';
 interface CaseStudyDetailClientProps {
   project: PortfolioProject;
+  related: Pick<PortfolioProject, 'title' | 'slug'>[];
 }
 
 export default function CaseStudyDetailClient({
   project,
+  related,
 }: CaseStudyDetailClientProps) {
-  const [lang, setLang] = useStoredLang();
-  const [theme, setTheme] = useStoredTheme();
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
-    root.classList.toggle('dark', theme === 'dark');
-    root.lang = lang === 'pt' ? 'pt-BR' : 'en';
-  }, [theme, lang]);
-
-  const handleSetLang = (next: Language) => {
-    setLang(next);
-  };
-
-  const handleToggleTheme = () => {
-    const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
-    setTheme(next);
-  };
-
+  const [lang] = useStoredLang();
   const t = TRANSLATIONS[lang].work;
-  const navT = TRANSLATIONS[lang].nav;
   const gearT = TRANSLATIONS[lang].gearSection;
-  const related = ALL_PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col">
-      {/* Top Case Study Header */}
-      <header className="sticky top-0 z-50 border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <Link
-            href="/#work"
-            prefetch={false}
-            className="inline-flex items-center gap-2 font-mono text-xs font-medium text-ink hover:text-accent-ink transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 text-accent" />
-            <span>
-              {lang === 'pt' ? 'Voltar ao Portfólio' : 'Back to Portfolio'}
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <LanguageSelector currentLang={lang} onSelect={handleSetLang} />
-            <button
-              type="button"
-              onClick={handleToggleTheme}
-              title={theme === 'light' ? navT.themeDark : navT.themeLight}
-              aria-label={theme === 'light' ? navT.themeDark : navT.themeLight}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface text-muted hover:text-ink hover:border-accent transition-colors cursor-pointer"
-            >
-              {theme === 'light' ? (
-                <Moon className="h-4 w-4" />
-              ) : (
-                <Sun className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Area */}
-      <main id="main-content" className="flex-1 mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-16">
-        {/* Layer 1: Above-the-Fold Synthesis & Evidence Header */}
-        <div className="editorial-card rounded-[24px] p-6 sm:p-10 border border-line bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4 font-mono text-xs">
-            <span className="font-semibold text-accent-ink uppercase tracking-wider">
-              {project.code}
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="editorial-pill">
-                {project.stageBadge[lang]}
-              </span>
-              <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-muted">
-                {project.roleBadge[lang]}
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6">
-            <span className="font-mono text-xs text-muted">
-              {project.eyebrow[lang]}
-            </span>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-5xl">
-              {project.title}
-            </h1>
-            <p className="mt-3 text-base font-medium leading-relaxed text-ink sm:text-lg">
-              {project.tagline[lang]}
-            </p>
-          </div>
-
-          <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            {project.summary[lang]}
-          </p>
-
-          {/* Collaboration & Verification Metadata Bar */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-muted">
-            <span>
-              <strong className="text-ink">
-                {lang === 'pt' ? 'Autoria / Modelo:' : 'Authorship / Collaboration:'}
-              </strong>{' '}
-              {project.collaboration[lang]}
-            </span>
-            <span>
-              <strong className="text-ink">
-                {lang === 'pt' ? 'Verificado em:' : 'Last Verified:'}
-              </strong>{' '}
-              {project.lastVerifiedAt}
-            </span>
-          </div>
-
+    <div id="top" className="case-study min-h-screen bg-canvas text-ink">
+      <a className="skip-link" href="#main-content">{lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}</a>
+      <SiteHeader />
+      <main id="main-content" className="case-body">
+        <Link href="/#work" className="case-back"><ArrowLeft size={16}/>{lang === 'pt' ? 'Projetos' : 'Projects'}</Link>
+        <div className="case-intro">
+          <h1 className="case-title">{project.title}</h1>
+          <p className="case-lead">{project.shortSummary[lang]}</p>
           {/* Primary Action Links & PR Attribution */}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {project.links.repo && (
@@ -230,14 +128,17 @@ export default function CaseStudyDetailClient({
           </div>
         </div>
 
-        {/* Verified Facts Strip */}
+        <details className="case-facts">
+          <summary>{lang === 'pt' ? 'Ficha do projeto' : 'Project facts'}</summary>
+          <p>{project.collaboration[lang]} · {project.lastVerifiedAt}</p>
+
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {project.verifiedFacts.map((fact) => (
             <div
               key={fact.label.en}
-              className="editorial-card rounded-2xl p-4 border border-line bg-surface"
+              className="py-2"
             >
-              <span className="block font-mono text-[10px] uppercase tracking-wider text-muted">
+              <span className="block font-mono text-[10px] text-muted">
                 {fact.label[lang]}
               </span>
               <span className="mt-1 block text-sm font-semibold text-ink">
@@ -247,11 +148,13 @@ export default function CaseStudyDetailClient({
           ))}
         </div>
 
+        </details>
+
         {/* Evidence / Preview Screenshots (Above the fold) */}
         {(project.previewImage || project.secondaryImage) && (
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={project.slug === 'gear' ? 'case-gear' : 'mt-8 grid grid-cols-1 gap-4 md:grid-cols-2'}>
             {project.previewImage && (
-              <figure className="editorial-card overflow-hidden rounded-2xl p-3 border border-line bg-surface">
+              <figure className={project.slug === 'gear' ? 'gear-jacket' : 'overflow-hidden'}>
                 <Image
                   src={project.previewImage}
                   alt={
@@ -259,15 +162,15 @@ export default function CaseStudyDetailClient({
                       ? `Visão geral do projeto ${project.title}`
                       : `${project.title} overview`
                   }
-                  width={1200}
-                  height={675}
+                  width={project.slug === 'gear' ? 850 : 1200}
+                  height={project.slug === 'gear' ? 1202 : 675}
                   unoptimized
-                  className="w-full h-auto rounded-xl border border-line object-cover"
+                  className={project.slug === 'gear' ? undefined : 'w-full h-auto rounded-xl border border-line object-cover'}
                 />
               </figure>
             )}
             {project.secondaryImage && (
-              <figure className="editorial-card overflow-hidden rounded-2xl p-3 border border-line bg-surface">
+              <figure className="overflow-hidden">
                 <Image
                   src={project.secondaryImage}
                   alt={
@@ -286,8 +189,8 @@ export default function CaseStudyDetailClient({
         )}
 
         {/* My Direct Contribution (Always prominent above disclosures) */}
-        <section className="mt-8 editorial-card rounded-2xl p-6 sm:p-8 border border-line bg-surface">
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+        <section className="mt-10 mb-8">
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold text-accent-ink">
             <CheckCircle2 className="h-4 w-4 text-accent" />
             <span>{t.contributionLabel}</span>
           </div>
@@ -304,8 +207,8 @@ export default function CaseStudyDetailClient({
         {/* Layer 2: On-Demand Technical Disclosures (Native <details>) */}
         <div className="mt-8 space-y-4">
           {/* Disclosure 1: Problem & Architectural Solution */}
-          <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+          <details className="group case-detail">
+            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
               <span className="flex items-center gap-2">
                 <span>{t.problemLabel} &amp; {t.solutionLabel}</span>
               </span>
@@ -313,7 +216,7 @@ export default function CaseStudyDetailClient({
             </summary>
             <div className="mt-5 border-t border-line pt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+                <h3 className="font-mono text-xs font-semibold text-accent-ink">
                   {t.problemLabel}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -321,7 +224,7 @@ export default function CaseStudyDetailClient({
                 </p>
               </div>
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+                <h3 className="font-mono text-xs font-semibold text-accent-ink">
                   {t.solutionLabel}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -332,8 +235,8 @@ export default function CaseStudyDetailClient({
           </details>
 
           {/* Disclosure 2: System Architecture Flow */}
-          <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+          <details className="group case-detail">
+            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
               <span className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-accent" />
                 <span>{t.architectureLabel}</span>
@@ -365,8 +268,8 @@ export default function CaseStudyDetailClient({
           {project.slug === 'gear' && (
             <>
               {/* GEAR Deep Dive 1: Architectural Diagram & 3 Operational Pillars */}
-              <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+              <details className="group case-detail">
+                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
                   <span className="flex items-center gap-2">
                     <BookOpen className="h-4 w-4 text-accent" />
                     <span>{gearT.pillarsHeading} (ADM-Lite, RACI-Lite, CD-TI)</span>
@@ -479,8 +382,8 @@ export default function CaseStudyDetailClient({
               </details>
 
               {/* GEAR Deep Dive 2: Transversal AI Layer */}
-              <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+              <details className="group case-detail">
+                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
                   <span className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-accent" />
                     <span>{GEAR_DATA.transversalAi.title[lang]}</span>
@@ -509,8 +412,8 @@ export default function CaseStudyDetailClient({
               </details>
 
               {/* GEAR Deep Dive 3: 10-Chapter Book Architecture */}
-              <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+              <details className="group case-detail">
+                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
                   <span className="flex items-center gap-2">
                     <BookOpen className="h-4 w-4 text-accent" />
                     <span>{lang === 'pt' ? 'Arquitetura do Livro (10 Capítulos)' : '10-Chapter Book Architecture'}</span>
@@ -533,8 +436,8 @@ export default function CaseStudyDetailClient({
               </details>
 
               {/* GEAR Deep Dive 4: 30-Day Adoption Roadmap & IM-TI Scale */}
-              <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+              <details className="group case-detail">
+                <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
                   <span className="flex items-center gap-2">
                     <FileCheck2 className="h-4 w-4 text-accent" />
                     <span>{gearT.roadmapHeading} &amp; {gearT.diagnosticHeading}</span>
@@ -543,7 +446,7 @@ export default function CaseStudyDetailClient({
                 </summary>
                 <div className="mt-5 border-t border-line pt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
                   <div className="lg:col-span-7 space-y-3">
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+                    <h4 className="font-mono text-xs font-semibold text-accent-ink">
                       {gearT.roadmapHeading}
                     </h4>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -564,7 +467,7 @@ export default function CaseStudyDetailClient({
                     </div>
                   </div>
                   <div className="lg:col-span-5 space-y-3">
-                    <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-ink">
+                    <h4 className="font-mono text-xs font-semibold text-accent-ink">
                       {gearT.diagnosticHeading}
                     </h4>
                     <div className="space-y-2">
@@ -585,8 +488,8 @@ export default function CaseStudyDetailClient({
           )}
 
           {/* Disclosure: Decisions & Trade-offs */}
-          <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+          <details className="group case-detail">
+            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
               <span className="flex items-center gap-2">
                 <span>{t.decisionsLabel}</span>
               </span>
@@ -605,8 +508,8 @@ export default function CaseStudyDetailClient({
           </details>
 
           {/* Disclosure: Technical Challenges & Next Steps */}
-          <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+          <details className="group case-detail">
+            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
               <span className="flex items-center gap-2">
                 <Wrench className="h-4 w-4 text-accent" />
                 <span>
@@ -625,8 +528,8 @@ export default function CaseStudyDetailClient({
           </details>
 
           {/* Disclosure: Scope Note & Transparency */}
-          <details className="group rounded-2xl border border-line bg-surface p-5 sm:p-6 transition-all">
-            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-wider text-ink select-none py-1">
+          <details className="group case-detail">
+            <summary className="cursor-pointer list-none flex items-center justify-between font-mono text-xs font-semibold text-ink select-none py-1">
               <span className="flex items-center gap-2">
                 <ShieldAlert className="h-4 w-4 text-accent" />
                 <span>{t.scopeNoteLabel}</span>
@@ -641,47 +544,12 @@ export default function CaseStudyDetailClient({
           </details>
         </div>
 
-        {/* Stack Tags */}
-        <div className="mt-10 flex flex-wrap gap-2">
-          {project.stack.map((tech) => (
-            <span
-              key={tech}
-              className="rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-xs text-muted"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        {/* Related Case Studies */}
-        <section className="mt-14 border-t border-line pt-10">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-muted">
-            {lang === 'pt' ? 'Outros Estudos de Caso' : 'More Case Studies'}
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {related.map((rel) => (
-              <Link
-                key={rel.slug}
-                href={`/work/${rel.slug}/`}
-                prefetch={false}
-                className="editorial-card rounded-2xl p-5 block border border-line bg-surface hover:border-accent transition-colors"
-              >
-                <span className="font-mono text-[11px] font-semibold text-accent-ink">
-                  {rel.code}
-                </span>
-                <h3 className="mt-1.5 text-base font-semibold text-ink">
-                  {rel.title}
-                </h3>
-                <p className="mt-1 text-xs text-muted line-clamp-2">
-                  {rel.tagline[lang]}
-                </p>
-              </Link>
-            ))}
-          </div>
+        <p className="case-stack">{project.stack.join(' · ')}</p>
+        <section className="case-related">
+          <h2>{lang === 'pt' ? 'Outros projetos' : 'More projects'}</h2>
+          {related.map(rel => <Link key={rel.slug} href={`/work/${rel.slug}/`}>{rel.title} <ArrowUpRight size={15}/></Link>)}
         </section>
       </main>
-
-      <Footer lang={lang} />
     </div>
   );
 }

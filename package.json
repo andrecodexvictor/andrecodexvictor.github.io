@@ -9,6 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
     "@openuidev/react-lang": "^1.0.2",
     "animejs": "^4.5.0",
     "framer-motion": "^12.42.2",

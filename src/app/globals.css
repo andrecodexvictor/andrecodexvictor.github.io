@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Newsreader;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Newsreader;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root,
 [data-theme="dark"] {
   --canvas: #14171B;
@@ -57,13 +73,12 @@
   --color-accent-ink: var(--accent-ink);
   --color-inverted: var(--inverted);
   --color-inverted-ink: var(--inverted-ink);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: Arial, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono:  ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--canvas);
   color: var(--ink);
 }
@@ -92,7 +107,7 @@ body {
   transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
-.editorial-card:hover {
+a.editorial-card:hover {
   border-color: var(--accent);
 }
 

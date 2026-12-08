@@ -70,8 +70,9 @@ export const CATEGORY_LABELS: Record<ProjectCategory, Record<Locale, string>> = 
 export const PRIMARY_PROJECTS: PortfolioProject[] = [
   {
     slug: 'gear',
+    previewImage: '/images/projects/gear-edition.webp',
     code: 'P0 · TCC & BOOK',
-    title: 'GEAR Framework (GP-PME Evolution)',
+    title: 'GEAR (GP-PME)',
     year: '2026',
     featured: true,
     priorityOrder: 0,
@@ -100,8 +101,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Livro técnico de 10 capítulos e framework de Governança Mínima Viável (MVG) estruturado em 3 pilares essenciais e uma camada transversal e opcional de IA sob verificação humana.',
     },
     shortSummary: {
-      en: 'Authored an IT management framework for lean teams, connecting essential governance, agile execution, and critical security.',
-      pt: 'Desenvolvi um framework de gestão de TI para equipes pequenas, unindo governança, execução e segurança.',
+      en: 'GEAR gives small IT teams a practical guide to assigning decisions, organizing requests and testing recovery.',
+      pt: 'O GEAR orienta pequenas equipes de TI na divisão de responsabilidades, na organização dos pedidos e nos testes de recuperação.',
     },
     summary: {
       en: 'Evolved from the GP-PME repository into a comprehensive 2026.10 technical book and undergraduate thesis (TCC) at IFBA. GEAR gives lean IT teams (1–15 people) an auditable 30-day operating system without corporate bureaucracy.',
@@ -196,7 +197,6 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       'LGPD Privacy Controls',
     ],
     links: {
-      repo: 'https://github.com/andrecodexvictor/gp-pme',
     },
   },
   {
@@ -231,8 +231,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Assistente RAG multifomato orquestrado com LangGraph e ChromaDB na Oracle Cloud Infrastructure — citando fontes exatas e abstendo-se quando a evidência é insuficiente.',
     },
     shortSummary: {
-      en: 'Engineered a grounded AI assistant on OCI that queries enterprise documents, cites verifiable sources, and refrains without evidence.',
-      pt: 'Desenvolvi um assistente de IA que consulta documentos, cita fontes e evita respostas quando faltam evidências.',
+      en: 'Axiom searches company documents, cites the passages behind an answer and flags questions with insufficient evidence.',
+      pt: 'O Axiom pesquisa documentos da empresa, cita os trechos usados e indica quando faltam evidências para responder.',
     },
     summary: {
       en: 'Built to solve hallucination risk in corporate knowledge bases (HR policies, LGPD compliance, engineering runbooks, and OpenAPI specs). Axiom Tech validates retrieved chunks before synthesis and returns an explicit ungrounded status (`grounded=false`) instead of guessing.',
@@ -330,7 +330,7 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
   {
     slug: 'novamente-atlas',
     code: 'P2 · MULTI-AGENT STUDY STUDIO',
-    title: 'NovaMente Atlas',
+    title: 'Atlas · NovaMente',
     year: '2026',
     collaboration: {
       en: 'Team Hackathon (Oracle + Alura ONE G10 Team 4) + Author of Post-MVP Quality Branch',
@@ -359,8 +359,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Transforma PDFs, Markdown e notas em guias de estudo citados, flashcards, quizzes e tutoria adaptativa com Invokta Action Engines, FastAPI RAG e TypeSafe Jev.',
     },
     shortSummary: {
-      en: 'Co-built an educational platform combining AI study agents, adaptive quizzes, and curriculum graphs backed by verifiable sources.',
-      pt: 'Coconstrui uma plataforma educacional com agentes e materiais de estudo apoiados em fontes verificáveis.',
+      en: 'Atlas turns study material into learning paths, exercises and conversations with tutors that cite their sources.',
+      pt: 'O Atlas transforma materiais de estudo em trilhas, exercícios e conversas com tutores que citam suas fontes.',
     },
     summary: {
       en: 'Developed during the Oracle + Alura ONE G10 hackathon (`Oracle-hackatom-g10-team-4`) and expanded on branch `feat/andre-pos-mvp-quality-20261028`. NovaMente Atlas pairs a Next.js study workspace with three NestJS `@invokta/core` Action Engines and a Python FastAPI cognitive service.',
@@ -485,8 +485,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Uma Action Engine Invokta servida via MCP Streamable HTTP (`127.0.0.1:7420/mcp`) que aplica ratchet de complexidade cognitiva, detecção de ciclos (Tarjan) e fronteiras arquiteturais sobre código gerado por IA.',
     },
     shortSummary: {
-      en: 'Built deterministic MCP ratchets and graph analyzers that enforce architectural boundaries and coding quality on autonomous agents.',
-      pt: 'Criei verificações que ajudam agentes de código a respeitar padrões de qualidade e limites arquiteturais.',
+      en: 'Quality Engine checks architectural boundaries and code quality rules as coding agents modify a repository.',
+      pt: 'O Quality Engine verifica limites de arquitetura e regras de qualidade enquanto agentes modificam o código de um repositório.',
     },
     summary: {
       en: 'AI coding agents frequently introduce subtle architectural drift, circular imports, or bloated functions while making tests pass. Quality Engine exposes deterministic quality gates to agents via MCP while isolating baseline mutations and exceptions inside a human-only CLI (`quality-admin`).',
@@ -610,8 +610,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Experiência web fintech centrada no usuário com conversor interativo PIX-para-Solana, simulação de maquininha POS física, calculadora de economia para lojistas e leitor de whitepaper.',
     },
     shortSummary: {
-      en: 'Engineered interactive web payment flows, a terminal simulator, and merchant tooling for a collaborative Solana hackathon solution.',
-      pt: 'Desenvolvi experiências web de pagamento, incluindo simulador de terminal e ferramentas para lojistas, em projeto colaborativo.',
+      en: 'SimPay connects Brazilian PIX payments to Solana and simulates the checkout experience from a merchant’s perspective.',
+      pt: 'O SimPay conecta pagamentos em PIX à Solana e simula o checkout do ponto de vista de quem vende.',
     },
     summary: {
       en: 'Built with Next.js 16, React 19, Tailwind CSS v4, Motion, and Anime.js, SimPay presents a cohesive consumer and merchant payment journey—allowing visitors to test wallet connection flows, simulate POS checkout with instant cashback, and compare merchant fee savings.',
@@ -736,8 +736,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Correlaciona telemetria de checkout em tempo real com metadados de deploy usando Confluent Cloud Kafka, Schema Registry (Avro) e joins temporais em Flink SQL — com rollback aprovado por humano.',
     },
     shortSummary: {
-      en: 'Constructed an automated deployment gate that correlates release events with real-time operational health indicators.',
-      pt: 'Construí um pipeline que relaciona eventos de implantação com indicadores de funcionamento de sistemas.',
+      en: 'LaunchGuard tracks checkout events during a release and uses operational signals to flag changes that need attention.',
+      pt: 'O LaunchGuard acompanha eventos de checkout durante uma implantação e sinaliza mudanças que precisam de atenção.',
     },
     summary: {
       en: 'Canary releases in payment checkouts often degrade silently before static threshold alerts fire. LaunchGuard demonstrates a deterministic streaming pipeline (`checkout.telemetry.raw` + `releases.metadata`) that isolates version regressions and requires explicit operator approval before triggering rollback.',
@@ -861,8 +861,8 @@ export const PRIMARY_PROJECTS: PortfolioProject[] = [
       pt: 'Intercepta requisições de agentes de código (`jev-codex`, `jev-claude`), roteia a seleção de ferramentas pelo modelo Jev da TypeSafe e expõe um dashboard local de inspeção em tempo real.',
     },
     shortSummary: {
-      en: 'Added Gemini support (merged PR) and proposed Antigravity CLI integration (open PR), with adapters and tests.',
-      pt: 'Integrei suporte ao Gemini (PR incorporado) e propus integração com Antigravity CLI (PR aberta), incluindo adaptadores e testes.',
+      en: 'Jev Gateway gained Gemini support through an upstream contribution, with Antigravity CLI integration submitted separately for review.',
+      pt: 'O Jev Gateway recebeu suporte ao Gemini por contribuição externa e uma proposta separada de integração com a CLI Antigravity.',
     },
     summary: {
       en: 'Contributed to `jev-gateway` (forked from `vinilana/jev-gateway`), a local proxy that decouples fast tool-calling judgment from heavy reasoning models. Supports five routing modes (`direct`, `forced`, `hint`, `none`, `passthrough`) so developers can benchmark latency and tool accuracy.',
@@ -993,8 +993,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Simulador de corridas e recrutamento de equipes de F1 com estilo editorial de alto contraste, modo local pass-and-play e salas online para até 4 jogadores via Upstash Redis.',
     },
     shortSummary: {
-      en: 'Built a Formula 1 strategy simulator featuring historical driver drafts, telemetry simulation, and multiplayer game rooms.',
-      pt: 'Criei um simulador de Fórmula 1 com draft histórico, corridas e salas multiplayer.',
+      en: '24 Podiums combines historic driver drafts, simulated races and multiplayer rooms in a Formula 1 strategy game.',
+      pt: 'O 24 Podiums reúne pilotos históricos, corridas simuladas e salas multiplayer em um jogo de estratégia de Fórmula 1.',
     },
     summary: {
       en: 'Inspired by classic tabletop draft games, 24 Podiums lets players draft historic constructors and drivers across classic F1 seasons and simulate full championship calendars.',
@@ -1095,8 +1095,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Plataforma defensiva poliglota combinando CLI e servidor MCP em TypeScript (`sk`), módulos de análise Web2/Web3 e guardrails de IA em Python e motor de auditoria criptográfica em Rust.',
     },
     shortSummary: {
-      en: 'Developed defensive security CLI tools combining automated vulnerability scanning, attack surface discovery, and compliance auditing.',
-      pt: 'Criei ferramentas defensivas de análise de segurança, combinando linha de comando, automações e auditoria.',
+      en: 'Script Kitty brings defensive security checks, compliance reporting and routine automation into a command-line toolkit.',
+      pt: 'O Script Kitty reúne verificações defensivas, relatórios de conformidade e automações de rotina em uma ferramenta de terminal.',
     },
     summary: {
       en: 'Provides authorized security validation across 5 operating modes (`Scout, Verify, Patch, Recheck, Lab`) with human-in-the-loop approval gates and native ZenPR bridge integration.',
@@ -1195,8 +1195,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Resolve o problema de revisores de IA sem memória ao registrar decisões do desenvolvedor (Aplicado, Rejeitado, Ajustado) e sintetizar regras persistentes por repositório.',
     },
     shortSummary: {
-      en: 'Engineered an automated code review engine that codifies team engineering standards into persistent, repository-level rules.',
-      pt: 'Desenvolvi um revisor de código que transforma decisões do time em regras persistentes por repositório.',
+      en: 'ZenPR records decisions from code reviews and converts team standards into rules for each repository.',
+      pt: 'O ZenPR registra decisões de revisão de código e transforma padrões do time em regras por repositório.',
     },
     summary: {
       en: 'Runs as both a Next.js 15 / React 19 web workbench and a dual-transport MCP server (`stdio` and `/api/mcp` Streamable HTTP) for Claude Desktop, Cursor, and Antigravity.',
@@ -1291,8 +1291,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Avalia restrições de projeto em 13 categorias arquiteturais com um compilador determinístico em TypeScript puro e oferece busca semântica offline via TF-IDF e MCP.',
     },
     shortSummary: {
-      en: 'Created an architectural decision tool that evaluates engineering trade-offs and recommends technology stacks using explicit criteria.',
-      pt: 'Construí uma ferramenta para avaliar escolhas arquiteturais e recomendar stacks com critérios explícitos.',
+      en: 'Dotstack compares architectural trade-offs and recommends technology stacks using explicit criteria and offline search.',
+      pt: 'O dotstack compara escolhas de arquitetura e recomenda tecnologias com critérios explícitos e busca local.',
     },
     summary: {
       en: 'Produces machine-readable `.stack/stack.yaml` specifications, ADR documentation, migration blueprints, and local vector code search for humans and AI coding agents.',
@@ -1388,8 +1388,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Testa frameworks de gestão (Scrum, SAFe, COBIT, ITIL) contra ~350 personas reais via RAG, estado comportamental determinístico (`EmployeeBrain`) e cálculo financeiro de Curva J e ROI.',
     },
     shortSummary: {
-      en: 'Developed a management simulator allowing business leaders to stress-test strategic decisions and observe operational impacts.',
-      pt: 'Desenvolvi um simulador para explorar decisões de gestão e seus impactos operacionais e financeiros.',
+      en: 'FrameSIM simulates management decisions and compares their effects on synthetic teams, operating costs and financial returns.',
+      pt: 'O FrameSIM simula decisões de gestão e compara seus efeitos em equipes sintéticas, custos e retorno financeiro.',
     },
     summary: {
       en: 'Prevents LLMs from inventing financial numbers: while agents narrate stakeholder reactions, all ROI, Cost of Non-Quality (CoNQ), technical debt interest, and burnout/turnover transitions are computed deterministically.',
@@ -1484,8 +1484,8 @@ export const ARCHIVE_PROJECTS: PortfolioProject[] = [
       pt: 'Conecta agentes de roteirização com múltiplas personas diretamente a um vault local do Obsidian via RAG para produção de vídeos, aulas e podcasts.',
     },
     shortSummary: {
-      en: 'Connected autonomous content agents to Obsidian vaults to streamline technical video drafting and research workflows.',
-      pt: 'Conectei agentes de produção de conteúdo a arquivos do Obsidian para facilitar a criação de roteiros.',
+      en: 'Creator Kit Hub connects content agents to an Obsidian vault to help research and draft technical videos.',
+      pt: 'O Creator Kit Hub conecta agentes de conteúdo ao Obsidian para apoiar a pesquisa e os roteiros de vídeos técnicos.',
     },
     summary: {
       en: 'Reads local Markdown notes without uploading private vaults to third-party SaaS storage, supporting OpenAI, Gemini, Claude, OpenRouter, and local Ollama models.',

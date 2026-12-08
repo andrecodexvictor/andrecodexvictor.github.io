@@ -1,402 +1,316 @@
 import { test, expect } from '@playwright/test';
 
-// Breakpoints specified in acceptance criteria
-const BREAKPOINTS = [
-  { name: 'mobile-390', width: 390, height: 844 },
-  { name: 'tablet-768', width: 768, height: 1024 },
-  { name: 'tablet-1024', width: 1024, height: 768 },
-  { name: 'desktop-1440', width: 1440, height: 900 },
-];
-
-test.describe('Visual & Layout Verification', () => {
-  test('Dark mode default on clean load with no white flash (#14171B)', async ({ page }) => {
-    // Clear any stored preferences to simulate clean first load
-    await page.addInitScript(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-
-    await page.goto('/');
-
-    // Check data-theme on <html> is "dark"
-    const htmlTheme = await page.locator('html').getAttribute('data-theme');
-    expect(htmlTheme).toBe('dark');
-
-    // Check computed background color is dark canvas rgb(20, 23, 27) (#14171B)
-    const bodyBg = await page.evaluate(() => {
-      const el = document.body;
-      return window.getComputedStyle(el).backgroundColor;
-    });
-    expect(bodyBg).toBe('rgb(20, 23, 27)');
-
-    // Verify no deprecated sage or bronze CSS variables exist in computed styles
-    const deprecatedStyles = await page.evaluate(() => {
-      const style = window.getComputedStyle(document.documentElement);
-      const sage = style.getPropertyValue('--sage') || style.getPropertyValue('--color-sage');
-      const bronze = style.getPropertyValue('--bronze') || style.getPropertyValue('--color-bronze');
-      return { sage, bronze };
-    });
-    expect(deprecatedStyles.sage).toBe('');
-    expect(deprecatedStyles.bronze).toBe('');
-  });
-
-  test('Theme toggle switches to light mode and back to dark mode', async ({ page }) => {
-    await page.goto('/');
-    const html = page.locator('html');
-
-    // Select theme button visible in current viewport (desktop or mobile header)
-    const isMobile = (page.viewportSize()?.width ?? 1440) < 768;
-    const themeBtn = isMobile
-      ? page.locator('header div.md\\:hidden button:has(svg.lucide-moon), header div.md\\:hidden button:has(svg.lucide-sun)')
-      : page.locator('header div.hidden.md\\:flex button:has(svg.lucide-moon), header div.hidden.md\\:flex button:has(svg.lucide-sun)');
-
-    await expect(themeBtn).toBeVisible();
-    await themeBtn.click();
-    await expect(html).toHaveAttribute('data-theme', 'light');
-
-    // Toggle back
-    await themeBtn.click();
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-  });
-
-  test('Zero horizontal page overflow across all specified breakpoints', async ({ page }) => {
-    for (const bp of BREAKPOINTS) {
-      await page.setViewportSize({ width: bp.width, height: bp.height });
-      await page.goto('/');
-      await page.waitForLoadState('networkidle');
-
-      const overflow = await page.evaluate(() => {
-        const docWidth = document.documentElement.clientWidth;
-        const scrollWidth = document.documentElement.scrollWidth;
-        const bodyScrollWidth = document.body.scrollWidth;
-        return {
-          docWidth,
-          scrollWidth,
-          bodyScrollWidth,
-          hasOverflow: scrollWidth > docWidth || bodyScrollWidth > docWidth,
-        };
-      });
-
-      expect(
-        overflow.hasOverflow,
-        `Viewport ${bp.name} (${bp.width}px) has horizontal overflow: scrollWidth=${overflow.scrollWidth}, docWidth=${overflow.docWidth}`
-      ).toBe(false);
-    }
-  });
+test('starts in English and preserves the Portuguese preference and theme on case studies', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('lang', 'en');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('link', { name: 'View projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Toggle theme' }).click();
+  await page.getByRole('button', { name: 'Mudar para português' }).click();
+  await expect(page.getByRole('link', { name: 'Ver projetos' })).toBeVisible();
+  await page.locator('#work a[href="/work/novamente-atlas/"]').click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'Atlas',
+  );
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(html).toHaveAttribute('lang', 'pt-BR');
+  await page.reload();
+  await expect(
+    page.getByRole('link', { name: 'Trajetória', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Alternar tema' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch to English' }).click();
+  await expect(html).toHaveAttribute('lang', 'en');
 });
 
-test.describe('Navbar & Brand Identity', () => {
-  test('Navbar contains CDX monogram (not AV) and 5 primary destinations', async ({ page }) => {
-    await page.goto('/');
+test('brand, navigation and document fit the viewport', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'CDX' })).toBeVisible();
+  const navLinks = page.getByRole('navigation').getByRole('link');
+  await expect(navLinks).toHaveCount(3);
+  for (const link of await navLinks.all()) await expect(link).toBeInViewport();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await expect(page.locator('#profile #name')).toContainText('André Victor');
+  await expect(page.locator('#profile img')).toHaveCount(0);
+  await page.getByRole('link', { name: 'View projects' }).click();
+  await expect(page).toHaveURL(/#work$/);
+  await expect(
+    page.getByRole('heading', { name: 'Hackathon projects' }),
+  ).toBeInViewport();
+});
 
-    // Check CDX monogram presence
-    const brandLink = page.locator('header a[href="#top"]');
-    await expect(brandLink).toBeVisible();
-    await expect(brandLink.locator('img[alt="CDX"]')).toBeVisible();
-    await expect(brandLink).toContainText('CDX');
-    await expect(brandLink).not.toContainText('AV');
+test('shows the name intro on the first visit and skips it on reload', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const watchIntro = new MutationObserver((records) => {
+      if (records.some((record) => record.oldValue === null)) {
+        document.documentElement.setAttribute('data-test-intro-played', '');
+      }
+    });
+    watchIntro.observe(document, {
+      subtree: true,
+      attributeFilter: ['data-name-intro'],
+      attributeOldValue: true,
+    });
+  });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const played = page.locator('html[data-test-intro-played]');
+  const intro = page.locator('.name-intro');
+  await expect(played).toHaveCount(1);
+  await expect(intro).toHaveText('André Victor');
+  await expect(intro).toBeHidden();
+  await expect(page.locator('#profile #name')).toBeInViewport();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(played).toHaveCount(0);
+  await expect(intro).toBeHidden();
+});
 
-    // Check 5 primary destinations: Work, Journey, About, Credentials, Contact
-    const isMobile = (page.viewportSize()?.width ?? 1440) < 768;
-    if (isMobile) {
-      const mobileMenuBtn = page.locator('header button[aria-controls="mobile-navigation-drawer"]');
-      await mobileMenuBtn.click();
-      const drawerLinks = page.locator('#mobile-navigation-drawer nav a[href^="#"]');
-      await expect(drawerLinks).toHaveCount(5);
-      const hrefs = await drawerLinks.evaluateAll((links) => links.map((l) => l.getAttribute('href')));
-      expect(hrefs).toEqual(['#work', '#journey', '#about', '#credentials', '#contact']);
-      await page.keyboard.press('Escape');
+test('opens direct section links and respects reduced motion at the opening', async ({
+  page,
+}) => {
+  await page.goto('/#work');
+  await expect(page.locator('.name-intro')).toBeHidden();
+  await expect(
+    page.getByRole('heading', { name: 'Hackathon projects' }),
+  ).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/sobre/');
+  await page.goto('/');
+  await expect(page.locator('.name-intro')).toBeHidden();
+  await expect(page.locator('html[data-name-intro]')).toHaveCount(0);
+  await expect(page.locator('#profile #name')).toBeInViewport();
+});
+
+test('opens the archive and follows a project', async ({ page }) => {
+  await page.goto('/');
+  const archive = page.locator('#work details');
+  await archive.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(archive.getByRole('link')).toHaveCount(9);
+  await archive.getByRole('link', { name: /Jev Gateway/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Jev Gateway',
+  );
+  await expect(
+    page.getByRole('link', { name: /PR #5.*Merged/i }),
+  ).toHaveAttribute('href', /pull\/5$/);
+  await expect(
+    page.getByRole('link', { name: /PR #16.*Open PR/i }),
+  ).toHaveAttribute('href', /pull\/16$/);
+});
+
+test('selects a dated milestone and opens its supporting source', async ({
+  page,
+}) => {
+  await page.goto('/#journey');
+  const journey = page.locator('#journey');
+  const latest = journey.getByRole('button', { name: /ScriptKitty Live/ });
+  await expect(latest).toHaveAttribute('aria-expanded', 'true');
+  const astra = journey.getByRole('button', { name: /ASTRA/ });
+  await astra.focus();
+  await page.keyboard.press('Enter');
+  await expect(astra).toHaveAttribute('aria-expanded', 'true');
+  await expect(latest).toHaveAttribute('aria-expanded', 'false');
+  await expect(
+    journey.getByRole('link', { name: 'View repository' }),
+  ).toHaveAttribute('href', /astra-junior-astronaut-mission-trainer$/);
+});
+
+test('retains the GEAR and Axiom case evidence and source links', async ({
+  page,
+}) => {
+  for (const slug of ['gear', 'axiom-tech']) {
+    await page.goto('/work/' + slug + '/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const facts = page.locator('details').first();
+    await facts.locator('summary').click();
+    await expect(facts.locator('p').first()).toBeVisible();
+    if (slug === 'gear') {
+      await expect(page.locator('a[href*="gp-pme" i]')).toHaveCount(0);
     } else {
-      const desktopNav = page.locator('header nav[aria-label*="Navegação"], header nav[aria-label*="navigation"]').first();
-      const navLinks = desktopNav.locator('a');
-      await expect(navLinks).toHaveCount(5);
-      const hrefs = await navLinks.evaluateAll((links) => links.map((l) => l.getAttribute('href')));
-      expect(hrefs).toEqual(['#work', '#journey', '#about', '#credentials', '#contact']);
+      await expect(
+        page.locator('main a[href*="github.com"]').first(),
+      ).toBeVisible();
     }
-  });
-
-  test('Navbar remains fully visible and responsive between 768px and 1279px', async ({ page }) => {
-    const testWidths = [768, 896, 1024, 1152, 1279];
-
-    for (const width of testWidths) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
-
-      const header = page.locator('header');
-      await expect(header).toBeVisible();
-
-      // Ensure brand monogram and controls or nav items are visible
-      const brand = header.locator('a[href="#top"]');
-      await expect(brand).toBeVisible();
-
-      // Desktop nav is visible (>= 768px)
-      const desktopNav = header.locator('nav[aria-label*="Navegação"], nav[aria-label*="navigation"]').first();
-      await expect(desktopNav).toBeVisible();
-    }
-  });
-
-  test('Mobile navigation drawer operates cleanly at 390px with Escape keyboard dismissal', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-
-    const mobileMenuBtn = page.locator('header button[aria-controls="mobile-navigation-drawer"]');
-    await expect(mobileMenuBtn).toBeVisible();
-    await expect(mobileMenuBtn).toHaveAttribute('aria-expanded', 'false');
-
-    // Open mobile menu
-    await mobileMenuBtn.click();
-    await expect(mobileMenuBtn).toHaveAttribute('aria-expanded', 'true');
-
-    const drawer = page.locator('#mobile-navigation-drawer');
-    await expect(drawer).toBeVisible();
-
-    // Verify 5 links in mobile drawer
-    const drawerLinks = drawer.locator('nav a[href^="#"]');
-    await expect(drawerLinks).toHaveCount(5);
-
-    // Press Escape to dismiss
-    await page.keyboard.press('Escape');
-    await expect(mobileMenuBtn).toHaveAttribute('aria-expanded', 'false');
-    await expect(drawer).not.toBeVisible();
-  });
+  }
 });
 
-test.describe('Hero Section Verification', () => {
-  test('Hero H1 is 6-12 words, subheadline <= 24 words, and has exactly 2 CTAs', async ({ page }) => {
-    await page.goto('/');
-
-    const h1Text = (await page.locator('#top h1').innerText()).trim();
-    const h1WordCount = h1Text.split(/\s+/).length;
-    expect(h1WordCount).toBeGreaterThanOrEqual(6);
-    expect(h1WordCount).toBeLessThanOrEqual(12);
-
-    const subheadlineText = (await page.locator('#top p.text-muted').first().innerText()).trim();
-    const subheadlineWordCount = subheadlineText.split(/\s+/).length;
-    expect(subheadlineWordCount).toBeLessThanOrEqual(24);
-
-    // Exactly 2 primary CTAs
-    const ctas = page.locator('#top a[href="#work"], #top a[href="#contact"]');
-    await expect(ctas).toHaveCount(2);
-
-    // Zero fact cards or pseudo-telemetry in Hero
-    const factCards = page.locator('#top [data-fact-card], #top .fact-card');
-    await expect(factCards).toHaveCount(0);
-  });
-
-  test('Hero integrates Apex mascot with real photo and removes standalone Apex card from About', async ({ page }) => {
-    await page.goto('/');
-
-    // Check Hero portrait contains mascot
-    const heroImage = page.locator('#top figure img');
-    await expect(heroImage).toBeVisible();
-    const heroImgSrc = await heroImage.getAttribute('src');
-    expect(heroImgSrc).toContain('andre-portrait-apex');
-
-    // Check Apex Buddy badge in figure caption
-    const apexBadge = page.locator('#top figcaption');
-    await expect(apexBadge).toContainText('Apex Buddy');
-
-    // Check About section does NOT contain standalone Apex card
-    const aboutSection = page.locator('#about');
-    const standaloneApexCard = aboutSection.locator('[data-apex-card], .apex-card');
-    await expect(standaloneApexCard).toHaveCount(0);
-  });
+test('offers the localized resume and direct contact channels', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Résumé (PDF)' })).toHaveAttribute(
+    'href',
+    '/docs/andre-victor-resume.pdf',
+  );
+  expect((await page.request.get('/docs/andre-victor-resume.pdf')).ok()).toBe(true);
+  await page.getByRole('button', { name: 'Mudar para português' }).click();
+  await expect(page.getByRole('link', { name: 'Currículo (PDF)' })).toHaveAttribute(
+    'href',
+    '/docs/andre-victor-curriculo-pt.pdf',
+  );
+  expect(
+    (await page.request.get('/docs/andre-victor-curriculo-pt.pdf')).ok(),
+  ).toBe(true);
+  await expect(page.locator('#contact a')).toHaveAttribute(
+    'href',
+    'mailto:andrevictorandrade@gmail.com',
+  );
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'GitHub' }),
+  ).toBeVisible();
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'LinkedIn' }),
+  ).toBeVisible();
 });
 
-test.describe('TechStackCarousel Verification', () => {
-  test('Contains curated technologies with manual navigation and bound limits', async ({ page }) => {
-    await page.goto('/');
-
-    const techSection = page.locator('#tech-stack');
-    await expect(techSection).toBeVisible();
-
-    // Verify technology slides
-    const techSlides = techSection.locator('[role="region"] > [role="group"]');
-    await expect(techSlides).toHaveCount(35);
-
-    // Verify NO marquee/ticker animation is used
-    const marqueeElements = techSection.locator('marquee, .marquee, [data-marquee]');
-    await expect(marqueeElements).toHaveCount(0);
-
-    // Verify Previous button is initially disabled at boundary
-    const prevBtn = techSection.locator('button[aria-label*="anterior"], button[aria-label*="Previous"]');
-    const nextBtn = techSection.locator('button[aria-label*="Próximas"], button[aria-label*="Next"]');
-
-    await expect(prevBtn).toBeDisabled();
-    await expect(nextBtn).toBeEnabled();
-
-    // Click Next button to advance carousel
-    await nextBtn.click();
-    await page.waitForTimeout(400);
-
-    // Previous button should now be enabled
-    await expect(prevBtn).toBeEnabled();
+test('hackathons, academic work and the personal essay are reachable', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#work .project-link')).toHaveCount(3);
+  await expect(
+    page.locator('#work a[href="https://simpay.tech/"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('#work a[href="https://scriptkitty-live.vercel.app/"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('#research a[href="/work/frame-sim/"]'),
+  ).toBeVisible();
+  await expect(page.locator('#research a[href="/work/gear/"]')).toBeVisible();
+  const gearCover = page.locator('#research .gear-jacket img');
+  await expect(gearCover).toHaveAttribute('src', /\/images\/projects\/.+\.webp$/);
+  await gearCover.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => gearCover.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+  const coverFits = await gearCover.evaluate((image) => {
+    const cover = image.getBoundingClientRect();
+    const jacket = image.parentElement!.getBoundingClientRect();
+    return cover.top >= jacket.top && cover.bottom <= jacket.bottom;
   });
+  expect(coverFits).toBe(true);
+  await expect(page.locator('.name-intro')).toBeHidden();
+  await page.getByRole('link', { name: 'Read the essay' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Who maintains it next?',
+  );
+  await page.getByRole('link', { name: 'Get in touch' }).click();
+  await expect(page).toHaveURL(/\/#contact$/);
 });
 
-test.describe('MyJourney Timeline Verification', () => {
-  test('Presents 6 chronological career milestones with desktop keyboard nav and mobile vertical layout', async ({ page }) => {
-    const isMobile = (page.viewportSize()?.width ?? 1440) < 768;
-    await page.goto('/');
+test('filters the technology carousel and scrolls via buttons and keyboard', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#stack');
+  const stack = page.locator('#stack');
+  const rail = page.locator('#stack-rail');
+  const previous = stack.getByRole('button', { name: 'Previous technologies' });
+  const next = stack.getByRole('button', { name: 'Next technologies' });
+  const scrollPosition = () => rail.evaluate((list) => list.scrollLeft);
+  await expect(rail.locator(':scope > li')).toHaveCount(35);
+  await expect(rail.locator(':scope > li svg')).toHaveCount(35);
+  await expect(previous).toBeDisabled();
+  await next.click();
+  await expect.poll(scrollPosition).toBeGreaterThan(0);
+  await rail.press('Home');
+  await expect.poll(scrollPosition).toBe(0);
 
-    const journeySection = page.locator('#journey');
-    await expect(journeySection).toBeVisible();
-
-    if (!isMobile) {
-      // Check 6 milestones in tablist on desktop / tablet
-      const tabs = journeySection.locator('[role="tablist"] [role="tab"]');
-      await expect(tabs).toHaveCount(6);
-
-      // Test keyboard navigation
-      await tabs.first().focus();
-      await page.keyboard.press('ArrowRight');
-      await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-
-      await page.keyboard.press('End');
-      await expect(tabs.nth(5)).toHaveAttribute('aria-selected', 'true');
-
-      await page.keyboard.press('Home');
-      await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-    } else {
-      // Mobile View: Vertical timeline layout
-      const mobileTimeline = journeySection.locator('ol[aria-label*="tempo"], ol[aria-label*="timeline"]');
-      await expect(mobileTimeline).toBeVisible();
-
-      const mobileMilestones = mobileTimeline.locator('li');
-      await expect(mobileMilestones).toHaveCount(6);
-    }
-  });
+  const frontend = stack.getByRole('button', { name: 'Frontend' });
+  await frontend.click();
+  await expect(frontend).toHaveAttribute('aria-pressed', 'true');
+  await expect(rail.locator(':scope > li')).toHaveCount(6);
+  await expect(rail.getByRole('heading', { name: 'React', exact: true })).toBeVisible();
+  await rail.press('End');
+  await expect(next).toBeDisabled();
+  await rail.press('ArrowLeft');
+  await expect(next).toBeEnabled();
 });
 
-test.describe('Public OpenUI Removal Verification', () => {
-  test('Zero occurrences of public OpenUI in DOM, navigation, or metadata', async ({ page }) => {
-    await page.goto('/');
-
-    // Check DOM for OpenUI section
-    const openuiSection = page.locator('#openui, [data-openui], section:has-text("Explore My Work via OpenUI")');
-    await expect(openuiSection).toHaveCount(0);
-
-    // Check navigation for OpenUI link
-    const openuiNav = page.locator('header a[href*="openui"]');
-    await expect(openuiNav).toHaveCount(0);
-
-    // Check page text content does not mention OpenUI exploratory UI
-    const pageContent = await page.content();
-    expect(pageContent).not.toContain('Explore My Work via OpenUI');
-    expect(pageContent).not.toContain('ExploreMyWorkOpenUI');
+test('carousels expose both Oracle records and the requested LinkedIn embed URLs', async ({
+  page,
+}) => {
+  await page.route('https://www.linkedin.com/embed/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>Embed fixture</p>',
+    }),
+  );
+  await page.goto('/#achievements');
+  const certs = page.getByRole('region', {
+    name: 'Certifications',
+    exact: true,
   });
+  const badge = certs.getByRole('link');
+  await expect(certs.locator('iframe')).toHaveCount(0);
+  const certificates = [
+    ['Oracle Cloud Infrastructure Foundations Associate', '3389CC2B297A522B8F5550D9FC1FA938765D5C565047DBE2C7892E2F57A8EA2E'],
+    ['Oracle Cloud Infrastructure AI Foundations Associate', '39DB464BA2AB87DEA9B1A4C51B7ACE5988234D167BADE5B841C413AF222EC11C'],
+  ];
+  for (const [index, [name, id]] of certificates.entries()) {
+    if (index > 0) await certs.getByRole('button', { name: 'Next' }).press('ArrowRight');
+    await expect(badge).toHaveAccessibleName(name);
+    await expect(badge).toHaveAttribute('href', 'https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=' + id);
+    const image = badge.getByRole('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  const posts = page.getByRole('region', { name: 'LinkedIn posts' });
+  const iframe = posts.locator('iframe');
+  const previousPost = posts.getByRole('button', { name: 'Previous' });
+  const nextPost = posts.getByRole('button', { name: 'Next' });
+  await expect(previousPost).toBeDisabled();
+  for (const [urn, height] of [
+    ['7535305710738313216', '1025'],
+    ['7528655555490582528', '1886'],
+  ]) {
+    await expect(iframe).toBeVisible();
+    await expect(iframe).toHaveAttribute(
+      'src',
+      'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:' + urn,
+    );
+    await expect(iframe).toHaveAttribute('height', height);
+    await expect(posts.getByRole('link')).toHaveCount(0);
+    if (urn === '7535305710738313216')
+      await nextPost.click();
+  }
+  await expect(nextPost).toBeDisabled();
+  await previousPost.click();
+  await expect(iframe).toHaveAttribute('height', '1025');
+  await expect(badge).toHaveAccessibleName('Oracle Cloud Infrastructure AI Foundations Associate');
 });
 
-test.describe('GEAR Synthesis & Case Study Disclosures', () => {
-  test('GEAR synthesis on homepage has <= 60 words, 3 visual pillars, and links to /work/gear/', async ({ page }) => {
-    await page.goto('/');
-
-    const gearSection = page.locator('#gear');
-    await expect(gearSection).toBeVisible();
-
-    // Check synthesis text word count
-    const synthesisText = (await gearSection.locator('p.font-serif').innerText()).replace(/[“”"]/g, '').trim();
-    const wordCount = synthesisText.split(/\s+/).length;
-    expect(wordCount).toBeLessThanOrEqual(60);
-
-    // Check 3 visual pillars
-    const pillars = gearSection.locator('article');
-    await expect(pillars).toHaveCount(3);
-
-    // Check link to /work/gear/
-    const gearLink = gearSection.locator('a[href="/work/gear/"]');
-    await expect(gearLink.first()).toBeVisible();
-  });
-
-  test('/work/gear/ and /work/axiom-tech/ use native <details>/<summary> disclosures for deep technical sections', async ({ page }) => {
-    // Check GEAR case study
-    await page.goto('/work/gear/');
-    const gearDisclosures = page.locator('details');
-    const gearDisclosureCount = await gearDisclosures.count();
-    expect(gearDisclosureCount).toBeGreaterThanOrEqual(1);
-
-    // Check Axiom Tech case study
-    await page.goto('/work/axiom-tech/');
-    const axiomDisclosures = page.locator('details');
-    const axiomDisclosureCount = await axiomDisclosures.count();
-    expect(axiomDisclosureCount).toBeGreaterThanOrEqual(1);
-  });
-});
-
-test.describe('Project Cards Editorial Reform & Jev Gateway Attribution', () => {
-  test('Project cards short summaries are 12-22 words with max 3 tags per card', async ({ page }) => {
-    await page.goto('/');
-
-    const projectCards = page.locator('#work article:has(h3)');
-    const count = await projectCards.count();
-    expect(count).toBeGreaterThanOrEqual(6);
-
-    for (let i = 0; i < count; i++) {
-      const card = projectCards.nth(i);
-      // The short summary is the paragraph directly after h3
-      const summaryText = (await card.locator('h3 + p').innerText()).trim();
-      const words = summaryText.split(/\s+/).length;
-      expect(
-        words,
-        `Project card #${i + 1} summary "${summaryText}" must have 12-22 words (got ${words})`
-      ).toBeGreaterThanOrEqual(12);
-      expect(
-        words,
-        `Project card #${i + 1} summary "${summaryText}" must have 12-22 words (got ${words})`
-      ).toBeLessThanOrEqual(22);
-
-      // Verify max 3 tech stack tags displayed on card in the footer section
-      const stackTags = card.locator('.mt-6.border-t > div:first-child > span');
-      const tagCount = await stackTags.count();
-      expect(tagCount).toBeGreaterThanOrEqual(1);
-      expect(tagCount).toBeLessThanOrEqual(3);
-    }
-  });
-
-  test('Jev Gateway case study attributes PR #5 (merged) and PR #16 (open proposal) with direct upstream links', async ({ page }) => {
-    await page.goto('/work/jev-gateway/');
-
-    const pageText = await page.content();
-
-    // Verify PR #5 merged attribution
-    expect(pageText).toMatch(/PR #5.*(Merged|merged|Incorporado|incorporado)/i);
-
-    // Verify PR #16 open proposal attribution
-    expect(pageText).toMatch(/PR #16.*(Open|open|Proposta|proposta)/i);
-
-    // Verify upstream pull request links
-    const pr5Link = page.locator('a[href="https://github.com/vinilana/jev-gateway/pull/5"]');
-    await expect(pr5Link.first()).toBeVisible();
-
-    const pr16Link = page.locator('a[href="https://github.com/vinilana/jev-gateway/pull/16"]');
-    await expect(pr16Link.first()).toBeVisible();
-  });
-});
-
-test.describe('Contact Section & Conversion Ergonomics', () => {
-  test('Contact section and Footer have 0 CV download buttons and direct conversion channels', async ({ page }) => {
-    await page.goto('/');
-
-    const contactSection = page.locator('#contact');
-    await expect(contactSection).toBeVisible();
-
-    // Zero CV download buttons in Contact
-    const contactCvBtns = contactSection.locator('a[download], a[href*="resume"], a[href*="curriculo"], button:has-text("CV"), button:has-text("Currículo")');
-    await expect(contactCvBtns).toHaveCount(0);
-
-    // Zero CV download buttons in Footer
-    const footerSection = page.locator('footer');
-    const footerCvBtns = footerSection.locator('a[download], a[href*="resume"], a[href*="curriculo"], button:has-text("CV")');
-    await expect(footerCvBtns).toHaveCount(0);
-
-    // Direct conversion links in Contact: mailto, GitHub, LinkedIn
-    const mailtoLink = contactSection.locator('a[href^="mailto:andrevictorandrade@gmail.com"]');
-    await expect(mailtoLink.first()).toBeVisible();
-
-    const githubLink = contactSection.locator('a[href*="github.com/andrecodexvictor"]');
-    await expect(githubLink.first()).toBeVisible();
-
-    const linkedinLink = contactSection.locator('a[href*="linkedin.com"]');
-    await expect(linkedinLink.first()).toBeVisible();
-  });
+test('turntable honors reduced motion and can be played and paused explicitly', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const invite = page.locator('.game-invite');
+  await invite.scrollIntoViewIfNeeded();
+  await expect(invite.getByRole('heading')).toHaveText('Play my game');
+  await expect(invite.getByRole('link')).toHaveAttribute(
+    'href',
+    'https://24podiums.com/',
+  );
+  const player = invite.locator('video');
+  await expect(player).toHaveJSProperty('paused', true);
+  await invite.getByRole('button', { name: 'Start rotation' }).click();
+  await expect
+    .poll(() => player.evaluate((el) => (el as HTMLVideoElement).currentTime))
+    .toBeGreaterThan(0);
+  await invite.getByRole('button', { name: 'Pause rotation' }).click();
+  await expect(player).toHaveJSProperty('paused', true);
 });

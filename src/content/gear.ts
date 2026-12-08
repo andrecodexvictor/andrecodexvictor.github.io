@@ -62,7 +62,6 @@ export interface GearContent {
   };
   chapters: GearChapter[];
   links: {
-    repoUrl: string;
     caseStudySlug: string;
   };
 }
@@ -79,8 +78,8 @@ export const GEAR_DATA: GearContent = {
     pt: 'Livro e Guia Operacional Edição 2026.10 · Evolução do GP-PME',
   },
   evolutionNote: {
-    en: 'GEAR is the consolidated editorial and architectural evolution of the GP-PME framework (originally published at github.com/andrecodexvictor/gp-pme), restructured into a 10-chapter technical book and field guide.',
-    pt: 'O GEAR é a evolução editorial e arquitetural consolidada do framework GP-PME (publicado originalmente em github.com/andrecodexvictor/gp-pme), reestruturado em um livro técnico e guia prático de 10 capítulos.',
+    en: 'GEAR is the consolidated editorial and architectural evolution of the GP-PME framework, restructured into a 10-chapter technical book and field guide.',
+    pt: 'O GEAR é a evolução editorial e arquitetural consolidada do framework GP-PME, reestruturado em um livro técnico e guia prático de 10 capítulos.',
   },
   thesisNote: {
     en: 'Undergraduate Thesis (TCC) artifact in Information Systems at the Federal Institute of Bahia (IFBA — Vitória da Conquista), structured under Design Science Research (DSR).',
@@ -576,7 +575,6 @@ export const GEAR_DATA: GearContent = {
     },
   ],
   links: {
-    repoUrl: 'https://github.com/andrecodexvictor/gp-pme',
     caseStudySlug: 'gear',
   },
 };

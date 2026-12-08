@@ -10,7 +10,6 @@ import {
   Layers,
   ShieldCheck,
 } from 'lucide-react';
-import { GitHubIcon } from './BrandIcons';
 import { Language } from '@/config/i18n';
 
 interface GearSynthesisProps {
@@ -118,15 +117,7 @@ export default function GearSynthesis({ lang }: GearSynthesisProps) {
                 </span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
-              <a
-                href="https://github.com/andrecodexvictor/gp-pme"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 font-mono text-xs text-muted hover:text-ink hover:border-accent transition-colors"
-              >
-                <GitHubIcon className="h-3.5 w-3.5" />
-                <span>GitHub · gp-pme</span>
-              </a>
+
             </div>
           </div>
         </div>

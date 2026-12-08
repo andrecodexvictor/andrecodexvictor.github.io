@@ -41,7 +41,7 @@ function notifyPrefsChange(): void {
 
 export function getStoredTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'dark';
-  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY) || window.localStorage.getItem('andre-design-theme');
   return stored === 'light' ? 'light' : 'dark';
 }
 

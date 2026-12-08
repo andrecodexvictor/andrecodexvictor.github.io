@@ -34,7 +34,7 @@ export async function generateMetadata({
       url: `https://andrecodexvictor.github.io/work/${project.slug}/`,
       images: project.previewImage
         ? [{ url: project.previewImage }]
-        : [{ url: '/images/andre-portrait.webp' }],
+        : [{ url: '/images/logo-cdx.png' }],
     },
   };
 }
@@ -49,5 +49,7 @@ export default async function CaseStudyPage({
   if (!project) {
     notFound();
   }
-  return <CaseStudyDetailClient project={project} />;
+  const related = ALL_PROJECTS.filter(p => p.slug !== slug).slice(0, 3)
+    .map(({ slug, title }) => ({ slug, title }));
+  return <CaseStudyDetailClient project={project} related={related} />;
 }

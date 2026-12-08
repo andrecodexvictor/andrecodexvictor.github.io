@@ -8,6 +8,7 @@ export interface CredentialItem {
   date: Record<Locale, string>;
   certificateId: string;
   verifyUrl: string;
+  badgeImage?: string;
   category: 'oracle' | 'complementary';
   highlights: Record<Locale, string[]>;
 }
@@ -23,42 +24,11 @@ export interface EducationItem {
 
 export const ORACLE_CREDENTIALS: CredentialItem[] = [
   {
-    id: 'oci-ai-foundations',
+    id: 'oci-foundations',
+    badgeImage: '/images/credentials/oci-foundations-2026.webp',
     title: {
-      en: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
-      pt: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
-    },
-    subtitle: {
-      en: 'Oracle Certified Foundations Associate · 2026 Official Recognition',
-      pt: 'Oracle Certified Foundations Associate · Certificação Oficial 2026',
-    },
-    issuer: 'Oracle University',
-    date: {
-      en: 'Issued September 2026',
-      pt: 'Emitido em setembro de 2026',
-    },
-    certificateId: '331822278OCI26AICFA',
-    verifyUrl:
-      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=3389CC2B297A522B8F5550D9FC1FA938765D5C565047DBE2C7892E',
-    category: 'oracle',
-    highlights: {
-      en: [
-        'Foundations of Machine Learning, Deep Learning, and Large Language Models (LLMs) on Oracle Cloud Infrastructure.',
-        'OCI Generative AI Service, vector search / RAG architectures, and enterprise AI governance.',
-        'Verified Oracle University credential backing cloud AI deployments such as Axiom Tech on OCI (sa-saopaulo-1).',
-      ],
-      pt: [
-        'Fundamentos de Machine Learning, Deep Learning e Grandes Modelos de Linguagem (LLMs) na Oracle Cloud Infrastructure.',
-        'OCI Generative AI Service, arquiteturas de busca vetorial / RAG e governança de IA.',
-        'Credencial oficial da Oracle University que respalda implantações de IA em nuvem como o Axiom Tech na OCI (sa-saopaulo-1).',
-      ],
-    },
-  },
-  {
-    id: 'oracle-foundations-associate',
-    title: {
-      en: 'Oracle Certified Foundations Associate · Cloud & Enterprise AI',
-      pt: 'Oracle Certified Foundations Associate · Nuvem e IA Corporativa',
+      en: 'Oracle Cloud Infrastructure Foundations Associate',
+      pt: 'Oracle Cloud Infrastructure Foundations Associate',
     },
     subtitle: {
       en: 'Oracle University Official Credential · CertView Digital Badge (2026)',
@@ -71,7 +41,7 @@ export const ORACLE_CREDENTIALS: CredentialItem[] = [
     },
     certificateId: '331856991OCI26AICFA',
     verifyUrl:
-      'https://catalog-education.oracle.com/ords/certview/sharebadge?id=3389CC2B297A522B8F5550D9FC1FA938765D5C565047DBE2C7892E',
+      'https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=3389CC2B297A522B8F5550D9FC1FA938765D5C565047DBE2C7892E2F57A8EA2E',
     category: 'oracle',
     highlights: {
       en: [
@@ -83,6 +53,39 @@ export const ORACLE_CREDENTIALS: CredentialItem[] = [
         'Segurança em nuvem, domínios de identidade, isolamento de compartimentos e governança corporativa.',
         'Padrões de arquitetura e engenharia para serviços escaláveis em nuvem e integração de modelos.',
         'Reconhecimento oficial validado pelo sistema de badges digitais Oracle University CertView.',
+      ],
+    },
+  },
+  {
+    id: 'oci-ai-foundations',
+    badgeImage: '/images/credentials/oci-ai-foundations-2026.webp',
+    title: {
+      en: 'Oracle Cloud Infrastructure AI Foundations Associate',
+      pt: 'Oracle Cloud Infrastructure AI Foundations Associate',
+    },
+    subtitle: {
+      en: 'Oracle Certified Foundations Associate · 2026 Official Recognition',
+      pt: 'Oracle Certified Foundations Associate · Certificação Oficial 2026',
+    },
+    issuer: 'Oracle University',
+    date: {
+      en: 'Issued September 2026',
+      pt: 'Emitido em setembro de 2026',
+    },
+    certificateId: '331822278OCI26AICFA',
+    verifyUrl:
+      'https://catalog-education.oracle.com/ords/certview/sharebadge_m?id=39DB464BA2AB87DEA9B1A4C51B7ACE5988234D167BADE5B841C413AF222EC11C',
+    category: 'oracle',
+    highlights: {
+      en: [
+        'Foundations of Machine Learning, Deep Learning, and Large Language Models (LLMs) on Oracle Cloud Infrastructure.',
+        'OCI Generative AI Service, vector search / RAG architectures, and enterprise AI governance.',
+        'Verified Oracle University credential backing cloud AI deployments such as Axiom Tech on OCI (sa-saopaulo-1).',
+      ],
+      pt: [
+        'Fundamentos de Machine Learning, Deep Learning e Grandes Modelos de Linguagem (LLMs) na Oracle Cloud Infrastructure.',
+        'OCI Generative AI Service, arquiteturas de busca vetorial / RAG e governança de IA.',
+        'Credencial oficial da Oracle University que respalda implantações de IA em nuvem como o Axiom Tech na OCI (sa-saopaulo-1).',
       ],
     },
   },
@@ -140,6 +143,9 @@ export const COMPLEMENTARY_CREDENTIALS: CredentialItem[] = [
     },
   },
 ];
+
+// Order here is the order of the public carousel.
+export const PORTFOLIO_CERTIFICATES = [...ORACLE_CREDENTIALS, ...COMPLEMENTARY_CREDENTIALS];
 
 export const EDUCATION_DATA: EducationItem = {
   institution: 'Instituto Federal da Bahia (IFBA)',
